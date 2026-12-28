@@ -1,0 +1,51 @@
+@page "/products"
+@rendermode InteractiveServer
+@inject ProductService ProductService
+
+<PageTitle>Products</PageTitle>
+
+<h1>Products</h1>
+<p>Try the demo controls below to see each error-handling level.</p>
+
+<div class="demo-actions">
+    <button class="btn btn-outline-danger" @onclick="ThrowComponentError">Throw component error</button>
+    <a class="btn btn-outline-secondary" href="/products/999">Open missing product</a>
+</div>
+
+<ErrorBoundary @ref="errorBoundary">
+    <ChildContent>
+        <div class="product-grid">
+            @foreach (var product in ProductService.GetProducts())
+            {
+                <article class="product-card">
+                    <div class="product-swatch" style="background:@product.Color"></div>
+                    <h2>@product.Name</h2>
+                    <p>@product.Description</p>
+                    <strong>@product.Price.ToString("C")</strong>
+                    <a class="btn btn-outline-primary" href="/products/@product.Id">View product</a>
+                </article>
+            }
+        </div>
+    </ChildContent>
+    <ErrorContent>
+        <section class="component-error" role="alert">
+            <h2>We couldn't load the product list</h2>
+            <p>An unexpected component error occurred. The rest of the page is still usable.</p>
+            <button class="btn btn-primary" @onclick="Recover">Try again</button>
+        </section>
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+    private ErrorBoundary? errorBoundary;
+
+    private void ThrowComponentError()
+    {
+        throw new InvalidOperationException("This is a simulated Blazor component error.");
+    }
+
+    private void Recover()
+    {
+        errorBoundary?.Recover();
+    }
+}

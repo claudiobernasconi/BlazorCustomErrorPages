@@ -1,0 +1,47 @@
+@page "/products/{Id:int}"
+@inject ProductService ProductService
+
+@if (product is null)
+{
+    <PageTitle>Product not found</PageTitle>
+
+    <section class="error-page">
+        <span class="error-code">404</span>
+        <h1>That product isn't available</h1>
+        <p>It may have been removed or the link may be incorrect.</p>
+        <a class="btn btn-primary" href="/products">Browse products</a>
+    </section>
+}
+else
+{
+    <PageTitle>@product.Name</PageTitle>
+
+    <article class="product-detail">
+        <div class="product-detail-swatch" style="background:@product.Color"></div>
+        <div>
+            <h1>@product.Name</h1>
+            <p>@product.Description</p>
+            <strong>@product.Price.ToString("C")</strong>
+        </div>
+    </article>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Product? product;
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        product = ProductService.GetProduct(Id);
+
+        if (product is null)
+        {
+            HttpContext?.Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+    }
+}
