@@ -1,5 +1,6 @@
 @page "/products/{Id:int}"
 @inject ProductService ProductService
+@inject NavigationManager Navigation
 
 @if (product is null)
 {
@@ -41,7 +42,7 @@ else
 
         if (product is null)
         {
-            HttpContext?.Response.StatusCode = StatusCodes.Status404NotFound;
+            Navigation.NotFound();
         }
     }
 }
